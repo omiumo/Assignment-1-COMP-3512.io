@@ -8,6 +8,10 @@ function showProductId(id) {
     alert("Product ID: " + id);
   }
 let cart =JSON.parse(localStorage.getItem("cart")) || [];
+function savecart() {
+  localStorage.setItem("cart", JSON.stringify(cart));
+}
+
 function updatecart(){
   const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
     const countSpan = document.getElementById("cartcount");
@@ -57,13 +61,14 @@ function addToCart(productId, qty = 1) {
     });
   }
 
-  localStorage.setItem("cart", JSON.stringify(cart));
+  savecart();
   updatecart();
   showToast(`Added "${product.title}" to cart!`);
 }
 
 // set cart
 updatecart();
+showView("home");
   
 const shippingRates = {
   standard: { CA: 10, US: 15, INT: 20 },
@@ -110,8 +115,27 @@ function renderCart() {
       const price = document.createElement("span");
       price.textContent = "$" + item.price.toFixed(2);
 
+      const qtyControls = document.createElement("div");
+      qtyControls.className = "qty-controls";
+
+      const decBtn = document.createElement("button");
+      decBtn.type = "button";
+      decBtn.className = "qty-dec";
+      decBtn.dataset.id = item.id;
+      decBtn.textContent = "-";
+
       const qty = document.createElement("span");
       qty.textContent = "Qty: " + item.quantity;
+
+      const incBtn = document.createElement("button");
+      incBtn.type = "button";
+      incBtn.className = "qty-inc";
+      incBtn.dataset.id = item.id;
+      incBtn.textContent = "+";
+
+      qtyControls.appendChild(decBtn);
+      qtyControls.appendChild(qty);
+      qtyControls.appendChild(incBtn);
 
       const subtotal = document.createElement("span");
       subtotal.textContent = "$" + lineTotal.toFixed(2);
@@ -125,7 +149,7 @@ function renderCart() {
       row.appendChild(img);
       row.appendChild(title);
       row.appendChild(price);
-      row.appendChild(qty);
+      row.appendChild(qtyControls);
       row.appendChild(subtotal);
       row.appendChild(removeBtn);
 
@@ -155,6 +179,87 @@ function renderCart() {
 
 
   //adding html + loop 
+  function renderSingleItem(productId) {
+    const container = document.getElementById("single-item-details");
+    container.replaceChildren();
+
+    const product = allProducts.find(p => p.id === Number(productId));
+    if (!product) return;
+
+    const img = document.createElement("img");
+    img.src = product.thumbnail;
+    img.alt = product.title;
+
+    const title = document.createElement("h2");
+    title.textContent = product.title;
+
+    const category = document.createElement("p");
+    category.textContent = "Category: " + product.category;
+
+    const price = document.createElement("p");
+    price.textContent = "Price: $" + product.price.toFixed(2);
+
+    const description = document.createElement("p");
+    description.textContent = product.description;
+
+    const qtyInput = document.createElement("input");
+    qtyInput.type = "number";
+    qtyInput.id = "single-qty";
+    qtyInput.min = "1";
+    qtyInput.value = "1";
+
+    const addBtn = document.createElement("button");
+    addBtn.type = "button";
+    addBtn.id = "single-add-btn";
+    addBtn.dataset.id = product.id;
+    addBtn.textContent = "Add to Cart";
+
+    container.appendChild(img);
+    container.appendChild(title);
+    container.appendChild(category);
+    container.appendChild(price);
+    container.appendChild(description);
+    container.appendChild(qtyInput);
+    container.appendChild(addBtn);
+  }
+
+  function getFilteredAndSortedProducts() {
+    const searchInput = document.getElementById("search-input") || document.getElementById("filter-input");
+    const categorySelect = document.getElementById("category-filter") || document.getElementById("category-select");
+    const sortSelect = document.getElementById("sort-select") || document.getElementById("sort-by");
+
+    const searchTerm = searchInput ? searchInput.value.trim().toLowerCase() : "";
+    const selectedCategory = categorySelect ? categorySelect.value : "all";
+    const sortBy = sortSelect ? sortSelect.value : "default";
+
+    let filtered = allProducts.filter(product => {
+      const matchesSearch =
+        !searchTerm ||
+        product.title.toLowerCase().includes(searchTerm) ||
+        (product.description && product.description.toLowerCase().includes(searchTerm));
+
+      const matchesCategory =
+        !selectedCategory ||
+        selectedCategory === "all" ||
+        product.category === selectedCategory;
+
+      return matchesSearch && matchesCategory;
+    });
+
+    if (sortBy === "price-asc" || sortBy === "price-low") {
+      filtered.sort((a, b) => a.price - b.price);
+    } else if (sortBy === "price-desc" || sortBy === "price-high") {
+      filtered.sort((a, b) => b.price - a.price);
+    } else if (sortBy === "title-asc" || sortBy === "name-asc") {
+      filtered.sort((a, b) => a.title.localeCompare(b.title));
+    } else if (sortBy === "title-desc" || sortBy === "name-desc") {
+      filtered.sort((a, b) => b.title.localeCompare(a.title));
+    }
+
+    return filtered;
+  }
+
+
   function displayProducts(products) {
     let container = document.getElementById("product-list");
     container.replaceChildren();
@@ -181,7 +286,7 @@ function renderCart() {
 
       const price = document.createElement("div");
       price.className = "price";
-      price.textContent = "$" + product.price;
+      price.textContent = "$" + product.price.toFixed(2)
 
       const btn = document.createElement("button");
       btn.className = "add-btn";
@@ -201,11 +306,70 @@ function renderCart() {
     }
   }
 
+  function populateCategories(products) {
+    const categorySelect = document.getElementById("category-filter") || document.getElementById("category-select");
+    if (!categorySelect) return;
+
+    const categories = [...new Set(products.map(p => p.category).filter(Boolean))].sort();
+    categorySelect.replaceChildren();
+
+    const allOpt = document.createElement("option");
+    allOpt.value = "all";
+    allOpt.textContent = "All Categories";
+    categorySelect.appendChild(allOpt);
+
+    for (let cat of categories) {
+      const opt = document.createElement("option");
+      opt.value = cat;
+      opt.textContent = cat;
+      categorySelect.appendChild(opt);
+    }
+  }
+
+  function applyBrowseFilters() {
+    displayProducts(getFilteredAndSortedProducts());
+  }
+
+  const browseSection = document.getElementById("browse");
+  if (browseSection) {
+    browseSection.addEventListener("input", function (e) {
+      if (e.target.id === "search-input" || e.target.id === "filter-input") {
+        applyBrowseFilters();
+      }
+    });
+
+    browseSection.addEventListener("change", function (e) {
+      if (
+        e.target.id === "category-filter" ||
+        e.target.id === "category-select" ||
+        e.target.id === "sort-select" ||
+        e.target.id === "sort-by"
+      ) {
+        applyBrowseFilters();
+      }
+    });
+
+    browseSection.addEventListener("click", function (e) {
+      if (e.target.id === "clear-filters-btn" || e.target.id === "reset-filters") {
+        const searchInput = document.getElementById("search-input") || document.getElementById("filter-input");
+        const categorySelect = document.getElementById("category-filter") || document.getElementById("category-select");
+        const sortSelect = document.getElementById("sort-select") || document.getElementById("sort-by");
+
+        if (searchInput) searchInput.value = "";
+        if (categorySelect) categorySelect.value = "all";
+        if (sortSelect) sortSelect.value = "default";
+        applyBrowseFilters();
+      }
+    });
+  }
+
+
   // handling events
   const productList = document.getElementById("product-list");
   productList.addEventListener("click", function (e) {
     if (e.target.classList.contains("product-thumb")) {
-      showProductId(e.target.dataset.id);
+      renderSingleItem(e.target.dataset.id);
+      showView("singleitem");
     } else if (e.target.classList.contains("add-btn")) {
       addToCart(e.target.dataset.id);
     }
@@ -226,6 +390,7 @@ function renderCart() {
     if (viewId === "cart") {
       renderCart();
     }
+    
   }
 
   const nav = document.querySelector("header nav");
@@ -256,27 +421,62 @@ function renderCart() {
   const cartSection = document.getElementById("cart");
   if (cartSection) {
     cartSection.addEventListener("click", function (e) {
-      if (e.target.classList.contains("remove-btn")) {
+      if (e.target.classList.contains("qty-inc")) {
+        const id = Number(e.target.dataset.id);
+        const item = cart.find(i => i.id === id);
+        if (item) {
+          item.quantity += 1;
+          savecart();
+          updatecart();
+          renderCart();
+        }
+      } else if (e.target.classList.contains("qty-dec")) {
+        const id = Number(e.target.dataset.id);
+        const item = cart.find(i => i.id === id);
+        if (item) {
+          item.quantity -= 1;
+          if (item.quantity <= 0) {
+            cart = cart.filter(i => i.id !== id);
+          }
+          savecart();
+          updatecart();
+          renderCart();
+        }
+      } else if (e.target.classList.contains("remove-btn")) {
         const idToRemove = Number(e.target.dataset.id);
         cart = cart.filter(item => item.id !== idToRemove);
-        localStorage.setItem("cart", JSON.stringify(cart));
+        savecart();
         updatecart();
         renderCart();
       } else if (e.target.id === "checkout-btn") {
         cart = [];
-        localStorage.setItem("cart", JSON.stringify(cart));
+        savecart();
         updatecart();
         showToast("Order placed!");
         showView("home");
       }
     });
+  }
 
     cartSection.addEventListener("change", function (e) {
       if (e.target.id === "shipping-method" || e.target.id === "shipping-dest") {
         renderCart();
       }
     });
-  }
+    
+    
+  const singleItemSection = document.getElementById("singleitem");
+    if (singleItemSection) {
+      singleItemSection.addEventListener("click", function (e) {
+        if (e.target.id === "back-to-browse") {
+          showView("browse");
+        } else if (e.target.id === "single-add-btn") {
+          const qtyInput = document.getElementById("single-qty");
+          const qty = Number(qtyInput.value) || 1;
+          addToCart(e.target.dataset.id, qty);
+        }
+      });
+    }
 
     // getting the datq
   const apiURL = "https://dummyjson.com/products?limit=100";
@@ -284,6 +484,7 @@ function renderCart() {
 
   if (cachedProducts) {
     allProducts = JSON.parse(cachedProducts);
+    populateCategories(allProducts);
     displayProducts(allProducts);
   } else {
     fetch(apiURL)
@@ -297,6 +498,7 @@ function renderCart() {
       .then(data => {
         allProducts = data.products;
         localStorage.setItem("products", JSON.stringify(allProducts));
+        populateCategories(allProducts);
         displayProducts(allProducts);
       })
       .catch(err => {
