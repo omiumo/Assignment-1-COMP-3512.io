@@ -94,3 +94,6 @@
   .add-btn:hover {
     background-color: #c2185b;
   }
+  .invisible{
+    display: none;
+  }

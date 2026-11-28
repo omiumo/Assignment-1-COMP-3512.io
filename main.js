@@ -1,4 +1,7 @@
 
+document.addEventListener("DOMContentLoaded", function(){
+  let allProducts=[];
+
 //alert functions
 
 function showProductId(id) {
@@ -12,39 +15,59 @@ function showProductId(id) {
   //adding html + loop 
   function displayProducts(products) {
     let container = document.getElementById("product-list");
-    let allhtml = "";
-    for (let i = 0; i < 20; i++) {
-        let product = products[i];
-        allhtml += '<div class="card">';
-        allhtml += '  <img class="product-thumb" data-id="' + product.id + '" src="' + product.thumbnail + '" alt="' + product.title + '">';
-        allhtml += '  <div class="card-bottom">';
-        allhtml += '    <div class="card-info">';
-        allhtml += '      <div class="title">' + product.title + '</div>';
-        allhtml += '      <div class="price">$' + product.price + '</div>';
-        allhtml += '    </div>';
-        allhtml += '    <button class="add-btn" data-id="' + product.id + '" data-title="' + product.title + '" type="button">+</button>';
-        allhtml += '  </div>';
-        allhtml += '</div>';
-      }
+    container.replaceChildren();
 
-      container.innerHTML = allhtml;
-     
-      // handling events 
+    for (let product of products) {
+      const card = document.createElement("div");
+      card.className = "card";
 
-      let images = container.querySelectorAll(".product-thumb");
-      for (let img of images) {
-        img.onclick = function() {
-          showProductId(this.dataset.id);
-        };
-      }
+      const img = document.createElement("img");
+      img.className = "product-thumb";
+      img.dataset.id = product.id;
+      img.src = product.thumbnail;
+      img.alt = product.title;
 
-      let buttons = container.querySelectorAll(".add-btn");
-      for (let btn of buttons) {
-        btn.onclick = function() {
-          showProductDetails(this.dataset.id, this.dataset.title);
-        };
-      }
+      const bottom = document.createElement("div");
+      bottom.className = "card-bottom";
+
+      const info = document.createElement("div");
+      info.className = "card-info";
+
+      const title = document.createElement("div");
+      title.className = "title";
+      title.textContent = product.title;
+
+      const price = document.createElement("div");
+      price.className = "price";
+      price.textContent = "$" + product.price;
+
+      const btn = document.createElement("button");
+      btn.className = "add-btn";
+      btn.dataset.id = product.id;
+      btn.dataset.title = product.title;
+      btn.type = "button";
+      btn.textContent = "+";
+
+      info.appendChild(title);
+      info.appendChild(price);
+      bottom.appendChild(info);
+      bottom.appendChild(btn);
+      card.appendChild(img);
+      card.appendChild(bottom);
+
+      container.appendChild(card);
     }
+  }
+
+  // handling events
+  const productList = document.getElementById("product-list");
+  productList.addEventListener("click", function (e) {
+    if (e.target.classList.contains("product-thumb")) {
+      showProductId(e.target.dataset.id);
+    } else if (e.target.classList.contains("add-btn")) {
+      showProductDetails(e.target.dataset.id, e.target.dataset.title);
+    }
+  });
     
     // getting the datq
     
@@ -64,6 +87,7 @@ function showProductId(id) {
       })
       .catch(err => {
         console.error("Error loading products from JSON:", err);
-      });  
+      }) 
+    });  
 
 
