@@ -305,6 +305,41 @@ function renderCart() {
       container.appendChild(card);
     }
   }
+  function renderFeaturedProducts(products) {
+    const container = document.getElementById("featured-products");
+    if (!container) return;
+
+    const featured = [...products]
+      .sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0))
+      .slice(0, 4);
+
+    container.replaceChildren();
+
+    for (let product of featured) {
+      const card = document.createElement("div");
+      card.className = "featured-card";
+      card.dataset.id = product.id;
+
+      const img = document.createElement("img");
+      img.className = "featured-thumb";
+      img.dataset.id = product.id;
+      img.src = product.thumbnail;
+      img.alt = product.title;
+
+      const title = document.createElement("h3");
+      title.className = "featured-title";
+      title.dataset.id = product.id;
+      title.textContent = product.title;
+
+      const price = document.createElement("p");
+      price.textContent = "$" + Number(product.price).toFixed(2);
+
+      card.appendChild(img);
+      card.appendChild(title);
+      card.appendChild(price);
+      container.appendChild(card);
+    }
+  }
 
   function populateCategories(products) {
     const categorySelect = document.getElementById("category-filter") || document.getElementById("category-select");
@@ -374,6 +409,16 @@ function renderCart() {
       addToCart(e.target.dataset.id);
     }
   });
+  const featuredProducts = document.getElementById("featured-products");
+  if (featuredProducts) {
+    featuredProducts.addEventListener("click", function (e) {
+      const target = e.target.closest("[data-id]");
+      if (!target) return;
+
+      renderSingleItem(target.dataset.id);
+      showView("singleitem");
+    });
+  }
     // view switching
   function showView(viewId) {
     const views = ["home", "browse", "singleitem", "cart"];
@@ -505,6 +550,32 @@ function renderCart() {
         console.error("Error loading products:", err);
       });
   }
+  if (cachedProducts) {
+    allProducts = JSON.parse(cachedProducts);
+    populateCategories(allProducts);
+    displayProducts(allProducts);
+    renderFeaturedProducts(allProducts);
+  } else {
+    fetch(apiURL)
+      .then(response => {
+        if (response.ok) {
+          return response.json();
+        } else {
+          throw new Error("HTTP error: " + response.statusText);
+        }
+      })
+      .then(data => {
+        allProducts = data.products;
+        localStorage.setItem("products", JSON.stringify(allProducts));
+        populateCategories(allProducts);
+        displayProducts(allProducts);
+        renderFeaturedProducts(allProducts);
+      })
+      .catch(err => {
+        console.error("Error loading products:", err);
+      });
+  }
+
 
     });  
 
