@@ -97,3 +97,12 @@
   .invisible{
     display: none;
   }
+  img{
+    height: 35px;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
