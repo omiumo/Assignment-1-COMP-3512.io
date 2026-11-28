@@ -65,6 +65,95 @@ function addToCart(productId, qty = 1) {
 // set cart
 updatecart();
   
+const shippingRates = {
+  standard: { CA: 10, US: 15, INT: 20 },
+  express:  { CA: 25, US: 25, INT: 30 },
+  priority: { CA: 35, US: 50, INT: 50 }
+};
+
+function renderCart() {
+  const itemsContainer = document.getElementById("cart-items");
+  const emptyMsg = document.getElementById("empty-cart-msg");
+  const shipSelect = document.getElementById("shipping-method");
+  const destSelect = document.getElementById("shipping-dest");
+  const checkoutBtn = document.getElementById("checkout-btn");
+
+  itemsContainer.replaceChildren();
+
+  let merch = 0;
+
+  if (cart.length === 0) {
+    emptyMsg.classList.remove("invisible");
+    shipSelect.disabled = true;
+    destSelect.disabled = true;
+    checkoutBtn.disabled = true;
+  } else {
+    emptyMsg.classList.add("invisible");
+    shipSelect.disabled = false;
+    destSelect.disabled = false;
+    checkoutBtn.disabled = false;
+
+    for (let item of cart) {
+      const lineTotal = item.price * item.quantity;
+      merch = merch + lineTotal;
+
+      const row = document.createElement("div");
+      row.className = "cart-row";
+
+      const img = document.createElement("img");
+      img.src = item.thumbnail;
+      img.alt = item.title;
+
+      const title = document.createElement("span");
+      title.textContent = item.title;
+
+      const price = document.createElement("span");
+      price.textContent = "$" + item.price.toFixed(2);
+
+      const qty = document.createElement("span");
+      qty.textContent = "Qty: " + item.quantity;
+
+      const subtotal = document.createElement("span");
+      subtotal.textContent = "$" + lineTotal.toFixed(2);
+
+      const removeBtn = document.createElement("button");
+      removeBtn.type = "button";
+      removeBtn.className = "remove-btn";
+      removeBtn.dataset.id = item.id;
+      removeBtn.textContent = "Remove";
+
+      row.appendChild(img);
+      row.appendChild(title);
+      row.appendChild(price);
+      row.appendChild(qty);
+      row.appendChild(subtotal);
+      row.appendChild(removeBtn);
+
+      itemsContainer.appendChild(row);
+    }
+  }
+
+  const method = shipSelect.value;
+  const dest = destSelect.value;
+  let shipping = 0;
+  if (merch > 0 && merch <= 500) {
+    shipping = shippingRates[method][dest];
+  }
+
+  let tax = 0;
+  if (dest === "CA") {
+    tax = merch * 0.05;
+  }
+
+  const total = merch + shipping + tax;
+
+  document.getElementById("summary-merch").textContent = merch.toFixed(2);
+  document.getElementById("summary-ship").textContent = shipping.toFixed(2);
+  document.getElementById("summary-tax").textContent = tax.toFixed(2);
+  document.getElementById("summary-total").textContent = total.toFixed(2);
+}
+
+
   //adding html + loop 
   function displayProducts(products) {
     let container = document.getElementById("product-list");
@@ -134,6 +223,9 @@ updatecart();
         }
       }
     }
+    if (viewId === "cart") {
+      renderCart();
+    }
   }
 
   const nav = document.querySelector("header nav");
@@ -161,6 +253,30 @@ updatecart();
     });
   }
 
+  const cartSection = document.getElementById("cart");
+  if (cartSection) {
+    cartSection.addEventListener("click", function (e) {
+      if (e.target.classList.contains("remove-btn")) {
+        const idToRemove = Number(e.target.dataset.id);
+        cart = cart.filter(item => item.id !== idToRemove);
+        localStorage.setItem("cart", JSON.stringify(cart));
+        updatecart();
+        renderCart();
+      } else if (e.target.id === "checkout-btn") {
+        cart = [];
+        localStorage.setItem("cart", JSON.stringify(cart));
+        updatecart();
+        showToast("Order placed!");
+        showView("home");
+      }
+    });
+
+    cartSection.addEventListener("change", function (e) {
+      if (e.target.id === "shipping-method" || e.target.id === "shipping-dest") {
+        renderCart();
+      }
+    });
+  }
 
     // getting the datq
   const apiURL = "https://dummyjson.com/products?limit=100";

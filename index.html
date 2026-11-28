@@ -42,7 +42,31 @@
 
     </article>
     <article id ="cart" class="invisible">
-      
+      <h2>Shopping Cart</h2>
+      <p id="empty-cart-msg" class="invisible">Your shopping cart is empty.</p>
+
+      <div id="cart-items"></div>
+
+      <label for="shipping-method">Shipping:</label>
+      <select id="shipping-method">
+        <option value="standard">Standard</option>
+        <option value="express">Express</option>
+        <option value="priority">Priority</option>
+      </select>
+
+      <label for="shipping-dest">Destination:</label>
+      <select id="shipping-dest">
+        <option value="CA">Canada</option>
+        <option value="US">United States</option>
+        <option value="INT">International</option>
+      </select>
+
+      <p>Merchandise: $<span id="summary-merch">0.00</span></p>
+      <p>Shipping: $<span id="summary-ship">0.00</span></p>
+      <p>Tax: $<span id="summary-tax">0.00</span></p>
+      <p>Total: $<span id="summary-total">0.00</span></p>
+
+      <button id="checkout-btn" type="button">Checkout</button>
     </article>
   </main>
 
