@@ -14,19 +14,41 @@
       <img src="" alt=""> #uhhhhhcreatelogo after
     </a>
     <nav>
-      <a href="#">Home</a>
-      <a href="#">Browse</a>
-      <a href="#">About</a>
-      
+      <ul>
+        <li><a href="#"data-view="home" >Home</a></li>
+        <li><a href="#"data-view="browse">Browse</a></li>
+        <li><a href="#"data-view="about">About</a></li>
+        <li><a href="#"data-view="cart"> Cart (<span id = "cartcount">0</span>)</a></li>
+      </ul>
     </nav>
-  
-  
-  
   </header>
+
    <main>
-    <h2>Browse</h2>
-    <div id="product-list"></div>
+    <article id="home">
+      <h2>Welcome to My Store</h2>
+      <div id="featured-products"></div>
+    </article>
+
+    <article id = "browse" class="invisible">
+      <h2>Browse</h2>
+      <section id ="filter">
+        <h3> Filter </h3>
+      </section>
+      <section id = "results">
+        <div id="product-list"></div>
+      </section>
+    </article>
+    <article id ="singleitem" class="invisible">
+
+    </article>
+    <article id ="Cart" class="invisible">
+      
+    </article>
   </main>
+
+  <footer>
+    <p>&copy; 2026 My Store | <a href="" target="">GitHub</a></p>
+  </footer>
     
   <script type="module" src="main.js"></script>
 </body>
