@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Assignment 1 - Milestone</title>
+    <title>My Store - COMP 3512</title>
     <link rel="stylesheet" href="style.css">
 </head>
 
@@ -25,7 +25,6 @@
 
    <main>
     <article id="home">
-      <h2>Welcome to My Store</h2>
       <section class="hero">
         <h1>Welcome to My Store</h1>
         <p>Discover everyday essentials, beauty, and home goods all in one place.</p>
@@ -39,33 +38,67 @@
 
     </article>
 
-    <article id = "browse" class="invisible">
+    <article id="browse" class="invisible">
       <h2>Browse</h2>
-      <section id ="filter">
-        <h3> Filter </h3>
-        <label for="search-input">Search:</label>
-        <input type="text" id="search-input" placeholder="Search products...">
+      <div class="browse-layout">
+        <section id="filter">
+          <h3>Departments</h3>
 
-        <label for="category-filter">Category:</label>
-        <select id="category-filter">
-          <option value="all">All Categories</option>
-        </select>
+          <details open>
+            <summary>Name</summary>
+            <input type="text" id="search-input" placeholder="Search products...">
+          </details>
 
-        <label for="sort-select">Sort by:</label>
-        <select id="sort-select">
-          <option value="default">Default</option>
-          <option value="price-asc">Price: Low to High</option>
-          <option value="price-desc">Price: High to Low</option>
-          <option value="title-asc">Title: A to Z</option>
-          <option value="title-desc">Title: Z to A</option>
-        </select>
+          <details open>
+            <summary>Category</summary>
+            <div id="category-checkboxes"></div>
+          </details>
 
-        <button type="button" id="clear-filters-btn">Clear</button>
-      </section>
-      <section id = "results">
-        <div id="product-list"></div>
-      </section>
+          <details>
+            <summary>Rating</summary>
+            <div id="rating-checkboxes">
+              <label><input type="checkbox" name="rating-filter" value="1"> <span>★</span></label>
+              <label><input type="checkbox" name="rating-filter" value="2"> <span>★★</span></label>
+              <label><input type="checkbox" name="rating-filter" value="3"> <span>★★★</span></label>
+              <label><input type="checkbox" name="rating-filter" value="4"> <span>★★★★</span></label>
+              <label><input type="checkbox" name="rating-filter" value="5"> <span>★★★★★</span></label>
+            </div>
+          </details>
+
+          <details>
+            <summary>Price</summary>
+            <div class="price-filter-group">
+              <label><input type="checkbox" id="price-under-check"> <span>Under $</span></label>
+              <input type="number" id="price-under" min="0" placeholder="Max">
+            </div>
+            <div class="price-filter-group">
+              <label><input type="checkbox" id="price-over-check"> <span>Over $</span></label>
+              <input type="number" id="price-over" min="0" placeholder="Min">
+            </div>
+          </details>
+        </section>
+
+        <section id="results">
+          <div class="results-toolbar">
+           
+            <label for="sort-select">Sort:</label>
+            <select id="sort-select">
+              <option value="title-asc" selected>Product Name (A to Z)</option>
+              <option value="title-desc">Product Name (Z to A)</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="category-asc">Category (A to Z)</option>
+            </select>
+            <button type="button" id="clear-filters-btn">X Clear All</button>
+          </div>
+          <div id="active-filters" class="active-filters"></div>
+
+          <p id="no-matches-msg" class="invisible">No matching products found.</p>
+          <div id="product-list"></div>
+        </section>
+      </div>
     </article>
+
     <article id ="singleitem" class="invisible">
       <button id="back-to-browse" type="button">Back to Browse</button>
       <div id="single-item-details"></div>
@@ -102,16 +135,18 @@
   <div id="toast" class="invisible" role="status"></div>
 
   <dialog id="about">
+    <button id="close-about-top" type="button" aria-label="Close">X</button>
     <h2>About My Store</h2>
-    <p>Welcome to My Store, a  storefront built with HTML, CSS, and JavaScript.</p>
-    <p>Created By Naomi Jegede</p>
-    <P><a href="https://github.com/omiumo/Assignment-1-COMP-3512.io.git"> GitHub Repo</a></P>
+    <p>Welcome to My Store, a Single-Page Application built for COMP 3512.</p>
+    <p><strong>Technologies Used:</strong> HTML5, CSS3, Vanilla JavaScript, DummyJSON Products API, and browser localStorage.</p>
+    <p><strong>Created By:</strong> Naomi Jegede</p>
+    <p><a href="https://github.com/omiumo/Assignment-1-COMP-3512.io.git" target="_blank">GitHub Repository</a></p>
     <button id="close-about" type="button">Close</button>
   </dialog>
 
 
   <footer>
-    <p>&copy; 2026 My Store | <a href="https://github.com/omiumo/Assignment-1-COMP-3512.io.git" target="">GitHub</a></p>
+    <p>&copy; 2026 My Store | <a href="https://github.com/omiumo/Assignment-1-COMP-3512.io.git" target="_blank">GitHub</a></p>
   </footer>
     
   <script type="module" src="main.js"></script>

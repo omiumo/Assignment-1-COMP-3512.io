@@ -1,4 +1,4 @@
-# Assignment-1-COMP-3512
+# Assignment-2-COMP-3512
 
 Naomi Jegede 
 201730447
